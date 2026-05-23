@@ -1,0 +1,11 @@
+target/
+test-output/
+Reports/
+screenshots/
+*.class
+*.log
+.settings/
+.project
+.classpath
+.idea/
+bin/
