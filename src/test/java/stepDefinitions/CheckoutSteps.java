@@ -1,111 +1,178 @@
 package stepDefinitions;
 
-import org.testng.Assert;
-
 import base.DriverSetup;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import pages.CartPage;
 import pages.CheckoutPage;
 import pages.LoginPage;
+import pages.ProductPage;
 
 public class CheckoutSteps {
 
-    CheckoutPage checkout;
     LoginPage login;
 
-    @When("User opens checkout page")
-    public void user_opens_checkout_page() {
+    ProductPage product;
 
-        login = new LoginPage(DriverSetup.driver);
+    CartPage cart;
+
+    CheckoutPage checkout;
+
+    @When("User completes full checkout process")
+    public void user_completes_full_checkout_process() {
+
+        // LOGIN
+
+        login = new LoginPage(
+                DriverSetup.driver);
 
         login.clickMyAccount();
 
         login.clickLoginLink();
 
-        login.enterEmail("john01@gmail.com");
+        login.enterEmail(
+                "john01@gmail.com");
 
-        login.enterPassword("demo123");
+        login.enterPassword(
+                "demo123");
 
         login.clickLoginButton();
 
-        checkout = new CheckoutPage(DriverSetup.driver);
+        System.out.println(
+                "Login Successful");
 
-        checkout.searchProduct();
+        // PRODUCT PAGE
 
-        checkout.openProduct();
+        product = new ProductPage(
+                DriverSetup.driver);
 
-        checkout.addProductToCart();
+        // OPEN HP PRODUCT PAGE
 
-        checkout.openCart();
+        DriverSetup.driver.navigate().to(
+                "https://tutorialsninja.com/demo/index.php?route=product/product&product_id=47");
 
-        checkout.clickCheckout();
-    }
+        // CART PAGE
 
-    @Then("Checkout page should display")
-    public void checkout_page_should_display() {
+        cart = new CartPage(
+                DriverSetup.driver);
 
-        Assert.assertTrue(checkout.verifyCheckoutPage());
+        // REMOVE OLD PRODUCTS
 
-        System.out.println("Checkout Page Displayed");
-    }
+        cart.removeAllProducts();
 
-    @When("User enters billing details")
-    public void user_enters_billing_details() {
+        // AGAIN OPEN HP PRODUCT PAGE
 
-        user_opens_checkout_page();
+        DriverSetup.driver.navigate().to(
+                "https://tutorialsninja.com/demo/index.php?route=product/product&product_id=47");
+
+        // ADD HP PRODUCT
+
+        product.addProductToCart();
+
+        System.out.println(
+                "Only HP Product Added");
+
+        // OPEN CART
+
+        cart.openCart();
+
+        // CLICK CHECKOUT
+
+        cart.clickCheckoutButton();
+
+        // CHECKOUT PAGE
+
+        checkout = new CheckoutPage(
+                DriverSetup.driver);
+
+        // BILLING CONTINUE
 
         checkout.clickBillingContinue();
-    }
 
-    @Then("Billing details should save successfully")
-    public void billing_details_should_save_successfully() {
+        // WAIT
 
-        System.out.println("Billing Details Saved");
-    }
+        try {
 
-    @When("User selects shipping method")
-    public void user_selects_shipping_method() {
+            Thread.sleep(3000);
 
-        user_opens_checkout_page();
+        } catch (Exception e) {
+
+        }
+
+        // DELIVERY DETAILS CONTINUE
+
+        checkout.clickDeliveryDetailsContinue();
+
+        // WAIT
+
+        try {
+
+            Thread.sleep(3000);
+
+        } catch (Exception e) {
+
+        }
+
+        // SHIPPING METHOD
 
         checkout.selectShippingMethod();
 
-        checkout.clickShippingContinue();
-    }
+        // WAIT
 
-    @Then("Shipping method should select successfully")
-    public void shipping_method_should_select_successfully() {
+        try {
 
-        System.out.println("Shipping Method Selected");
-    }
+            Thread.sleep(3000);
 
-    @When("User selects payment method")
-    public void user_selects_payment_method() {
+        } catch (Exception e) {
 
-        user_opens_checkout_page();
+        }
+
+        // PAYMENT METHOD
 
         checkout.selectPaymentMethod();
 
-        checkout.clickPaymentContinue();
-    }
+        // WAIT
 
-    @Then("Payment method should select successfully")
-    public void payment_method_should_select_successfully() {
+        try {
 
-        System.out.println("Payment Method Selected");
-    }
+            Thread.sleep(5000);
 
-    @When("User confirms order")
-    public void user_confirms_order() {
+        } catch (Exception e) {
 
-        user_opens_checkout_page();
+        }
 
-        checkout.clickConfirmOrder();
+        // CONFIRM ORDER
+
+        checkout.confirmOrder();
+
+        System.out.println(
+                "Checkout Completed Successfully");
     }
 
     @Then("Order should place successfully")
     public void order_should_place_successfully() {
 
-        System.out.println("Order Confirmed Successfully");
+        try {
+
+            Thread.sleep(5000);
+
+        } catch (Exception e) {
+
+        }
+
+        if (checkout.verifyOrderSuccess()) {
+
+            System.out.println(
+                    "Order Placed Successfully");
+
+        } else {
+
+            System.out.println(
+                    "Current URL : "
+                            + DriverSetup.driver.getCurrentUrl());
+
+            throw new RuntimeException(
+                    "Order not placed successfully");
+        }
     }
 }

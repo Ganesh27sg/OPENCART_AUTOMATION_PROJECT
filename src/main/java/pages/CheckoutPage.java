@@ -1,165 +1,213 @@
 package pages;
 
+import java.time.Duration;
+
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class CheckoutPage {
 
     WebDriver driver;
 
+    WebDriverWait wait;
+
+    JavascriptExecutor js;
+
     public CheckoutPage(WebDriver driver) {
 
         this.driver = driver;
+
+        wait = new WebDriverWait(
+                driver,
+                Duration.ofSeconds(20));
+
+        js = (JavascriptExecutor) driver;
     }
 
-    By product = By.linkText("HP LP3065");
+    // LOCATORS
 
-    By addToCart = By.id("button-cart");
+    By checkoutButton =
+            By.linkText("Checkout");
 
-    By cartButton = By.xpath("//span[text()='Shopping Cart']");
+    By billingContinue =
+            By.id("button-payment-address");
 
-    By checkoutButton = By.linkText("Checkout");
+    By deliveryDetailsContinue =
+            By.id("button-shipping-address");
 
-    By billingContinue = By.id("button-payment-address");
+    By shippingContinue =
+            By.id("button-shipping-method");
 
-    By shippingContinue = By.id("button-shipping-method");
+    By agreeCheckbox =
+            By.name("agree");
 
-    By paymentContinue = By.id("button-payment-method");
+    By paymentContinue =
+            By.id("button-payment-method");
 
-    By confirmOrder = By.id("button-confirm");
+    By confirmButton =
+            By.id("button-confirm");
 
-    public void searchProduct() {
+    By successMessage =
+            By.xpath("//h1[contains(text(),'Your order has been placed!')]");
 
-        try {
-            Thread.sleep(2000);
-        } catch (Exception e) {
-        }
+    // OPEN CHECKOUT PAGE
 
-        driver.findElement(By.name("search")).sendKeys("HP");
+    public void openCheckoutPage() {
 
-        driver.findElement(By.xpath("//button[contains(@class,'btn-default')]")).click();
+        wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        checkoutButton))
+                .click();
+
+        System.out.println(
+                "Checkout Page Opened");
     }
 
-    public void openProduct() {
-
-        try {
-            Thread.sleep(2000);
-        } catch (Exception e) {
-        }
-
-        driver.findElement(product).click();
-    }
-
-    public void addProductToCart() {
-
-        try {
-            Thread.sleep(2000);
-        } catch (Exception e) {
-        }
-
-        driver.findElement(addToCart).click();
-    }
-
-    public void openCart() {
-
-        try {
-            Thread.sleep(2000);
-        } catch (Exception e) {
-        }
-
-        driver.findElement(cartButton).click();
-    }
-
-    public void clickCheckout() {
-
-        try {
-            Thread.sleep(3000);
-        } catch (Exception e) {
-        }
-
-        driver.findElement(checkoutButton).click();
-    }
+    // VERIFY CHECKOUT PAGE
 
     public boolean verifyCheckoutPage() {
 
-        return driver.getPageSource().contains("Checkout");
+        return driver.getCurrentUrl()
+                .contains("checkout");
     }
+
+    // BILLING CONTINUE
 
     public void clickBillingContinue() {
 
-        try {
-            Thread.sleep(4000);
-        } catch (Exception e) {
-        }
+        WebElement btn =
+                wait.until(
+                        ExpectedConditions.elementToBeClickable(
+                                billingContinue));
 
-        if(driver.findElements(billingContinue).size() > 0) {
+        js.executeScript(
+                "arguments[0].scrollIntoView(true);",
+                btn);
 
-            driver.findElement(billingContinue).click();
-        }
+        js.executeScript(
+                "arguments[0].click();",
+                btn);
+
+        System.out.println(
+                "Billing Continue Clicked");
     }
+
+    // DELIVERY DETAILS CONTINUE
+
+    public void clickDeliveryDetailsContinue() {
+
+        WebElement btn =
+                wait.until(
+                        ExpectedConditions.elementToBeClickable(
+                                deliveryDetailsContinue));
+
+        js.executeScript(
+                "arguments[0].scrollIntoView(true);",
+                btn);
+
+        js.executeScript(
+                "arguments[0].click();",
+                btn);
+
+        System.out.println(
+                "Delivery Details Continue Clicked");
+    }
+
+    // SHIPPING METHOD
 
     public void selectShippingMethod() {
 
-        try {
-            Thread.sleep(4000);
-        } catch (Exception e) {
-        }
+        WebElement btn =
+                wait.until(
+                        ExpectedConditions.elementToBeClickable(
+                                shippingContinue));
 
-        if(driver.findElements(By.name("agree")).size() > 0) {
+        js.executeScript(
+                "arguments[0].scrollIntoView(true);",
+                btn);
 
-            driver.findElement(By.name("agree")).click();
-        }
+        js.executeScript(
+                "arguments[0].click();",
+                btn);
+
+        System.out.println(
+                "Shipping Method Continue Clicked");
     }
 
-    public void clickShippingContinue() {
-
-        try {
-            Thread.sleep(4000);
-        } catch (Exception e) {
-        }
-
-        if(driver.findElements(shippingContinue).size() > 0) {
-
-            driver.findElement(shippingContinue).click();
-        }
-    }
+    // PAYMENT METHOD
 
     public void selectPaymentMethod() {
 
-        try {
-            Thread.sleep(4000);
-        } catch (Exception e) {
+        WebElement checkbox =
+                wait.until(
+                        ExpectedConditions.elementToBeClickable(
+                                agreeCheckbox));
+
+        if (!checkbox.isSelected()) {
+
+            js.executeScript(
+                    "arguments[0].click();",
+                    checkbox);
         }
 
-        if(driver.findElements(By.name("agree")).size() > 0) {
+        WebElement btn =
+                wait.until(
+                        ExpectedConditions.elementToBeClickable(
+                                paymentContinue));
 
-            driver.findElement(By.name("agree")).click();
-        }
+        js.executeScript(
+                "arguments[0].scrollIntoView(true);",
+                btn);
+
+        js.executeScript(
+                "arguments[0].click();",
+                btn);
+
+        System.out.println(
+                "Payment Method Selected");
     }
 
-    public void clickPaymentContinue() {
+    // CONFIRM ORDER
 
-        try {
-            Thread.sleep(4000);
-        } catch (Exception e) {
-        }
+    public void confirmOrder() {
 
-        if(driver.findElements(paymentContinue).size() > 0) {
+        WebElement btn =
+                wait.until(
+                        ExpectedConditions.elementToBeClickable(
+                                confirmButton));
 
-            driver.findElement(paymentContinue).click();
-        }
+        js.executeScript(
+                "arguments[0].scrollIntoView(true);",
+                btn);
+
+        js.executeScript(
+                "arguments[0].click();",
+                btn);
+
+        System.out.println(
+                "Order Confirmed");
     }
 
-    public void clickConfirmOrder() {
+    // VERIFY ORDER SUCCESS
+
+    public boolean verifyOrderSuccess() {
 
         try {
-            Thread.sleep(5000);
+
+            WebElement success =
+                    wait.until(
+                            ExpectedConditions.visibilityOfElementLocated(
+                                    successMessage));
+
+            return success.isDisplayed();
+
         } catch (Exception e) {
-        }
 
-        if(driver.findElements(confirmOrder).size() > 0) {
-
-            driver.findElement(confirmOrder).click();
+            return false;
         }
     }
 }

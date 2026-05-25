@@ -1,131 +1,222 @@
 package pages;
 
+import java.time.Duration;
+
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class CartPage {
 
-	WebDriver driver;
+    WebDriver driver;
 
-	public CartPage(WebDriver driver) {
+    WebDriverWait wait;
 
-		this.driver = driver;
-	}
+    JavascriptExecutor js;
 
-	By searchBox = By.name("search");
+    public CartPage(WebDriver driver) {
 
-	By searchButton = By.xpath("//button[@class='btn btn-default btn-lg']");
+        this.driver = driver;
 
-	By hpProduct = By.linkText("HP LP3065");
+        wait = new WebDriverWait(
+                driver,
+                Duration.ofSeconds(20));
 
-	By addToCart = By.id("button-cart");
+        js = (JavascriptExecutor) driver;
+    }
 
-	By quantityBox = By.xpath("//input[contains(@name,'quantity')]");
+    // LOCATORS
 
-	By updateButton = By.xpath("//button[@data-original-title='Update']");
+    By searchBox =
+            By.name("search");
 
-	By removeButton = By.xpath("//button[@data-original-title='Remove']");
+    By searchButton =
+            By.xpath("//button[@class='btn btn-default btn-lg']");
 
-	By emptyMessage = By.xpath("//div[@id='content']//p[contains(text(),'Your shopping cart is empty')]");
+    By hpProduct =
+            By.linkText("HP LP3065");
 
+    By addToCart =
+            By.id("button-cart");
 
-	public void searchProduct(String product) {
+    By quantityBox =
+            By.xpath("//input[contains(@name,'quantity')]");
 
-		driver.findElement(searchBox).clear();
+    By updateButton =
+            By.xpath("//button[@data-original-title='Update']");
 
-		driver.findElement(searchBox).sendKeys(product);
-	}
+    By removeButton =
+            By.xpath("//button[@data-original-title='Remove']");
 
+    By emptyMessage =
+            By.xpath("//div[@id='content']//p[contains(text(),'Your shopping cart is empty')]");
 
+    By checkoutButton =
+            By.linkText("Checkout");
 
-	public void clickSearch() {
+    // SEARCH PRODUCT
 
-		driver.findElement(searchButton).click();
+    public void searchProduct(String product) {
 
-		try {
+        WebElement search =
+                wait.until(
+                        ExpectedConditions.visibilityOfElementLocated(
+                                searchBox));
 
-			Thread.sleep(3000);
+        search.clear();
 
-		} catch (Exception e) {
+        search.sendKeys(product);
+    }
 
-		}
-	}
+    // CLICK SEARCH
 
+    public void clickSearch() {
 
+        wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        searchButton))
+                .click();
 
-	public void clickAddToCart() {
+        System.out.println(
+                "Search Clicked");
+    }
 
-		driver.findElement(hpProduct).click();
+    // CLICK ADD TO CART
 
-		try {
+    public void clickAddToCart() {
 
-			Thread.sleep(3000);
+        wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        hpProduct))
+                .click();
 
-		} catch (Exception e) {
+        WebElement addBtn =
+                wait.until(
+                        ExpectedConditions.elementToBeClickable(
+                                addToCart));
 
-		}
+        js.executeScript(
+                "arguments[0].scrollIntoView(true);",
+                addBtn);
 
-		driver.findElement(addToCart).click();
+        js.executeScript(
+                "arguments[0].click();",
+                addBtn);
 
-		try {
+        System.out.println(
+                "HP Product Added To Cart");
+    }
 
-			Thread.sleep(4000);
+    // OPEN CART
 
-		} catch (Exception e) {
+    public void openCart() {
 
-		}
-	}
+        driver.get(
+                "https://tutorialsninja.com/demo/index.php?route=checkout/cart");
 
+        System.out.println(
+                "Cart Opened");
+    }
 
+    // REMOVE ALL PRODUCTS
 
-	public void openCart() {
+    public void removeAllProducts() {
 
-		driver.get("https://tutorialsninja.com/demo/index.php?route=checkout/cart");
+        openCart();
 
-		try {
+        while (driver.findElements(removeButton)
+                .size() > 0) {
 
-			Thread.sleep(5000);
+            WebElement removeBtn =
+                    wait.until(
+                            ExpectedConditions.elementToBeClickable(
+                                    removeButton));
 
-		} catch (Exception e) {
+            js.executeScript(
+                    "arguments[0].click();",
+                    removeBtn);
 
-		}
-	}
+            try {
 
+                Thread.sleep(2000);
 
+            } catch (Exception e) {
 
-	public void updateQuantity(String qty) {
+            }
+        }
 
-		
-		driver.findElement(quantityBox).clear();
+        System.out.println(
+                "All Old Products Removed");
+    }
 
-		driver.findElement(quantityBox).sendKeys(qty);
+    // UPDATE QUANTITY
 
-		driver.findElement(updateButton).click();
+    public void updateQuantity(String qty) {
 
-	}
+        WebElement qtyBox =
+                wait.until(
+                        ExpectedConditions.visibilityOfElementLocated(
+                                quantityBox));
 
+        qtyBox.clear();
 
+        qtyBox.sendKeys(qty);
 
-	public void removeProduct() {
+        wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        updateButton))
+                .click();
 
-		
+        System.out.println(
+                "Quantity Updated");
+    }
 
-		driver.findElement(removeButton).click();
+    // REMOVE PRODUCT
 
-	}
+    public void removeProduct() {
 
+        wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        removeButton))
+                .click();
 
+        System.out.println(
+                "Product Removed");
+    }
 
-	public String getEmptyMessage() {
+    // EMPTY MESSAGE
 
-		try {
+    public String getEmptyMessage() {
 
-			Thread.sleep(2000);
+        WebElement msg =
+                wait.until(
+                        ExpectedConditions.visibilityOfElementLocated(
+                                emptyMessage));
 
-		} catch (Exception e) {
+        return msg.getText();
+    }
 
-		}
+    // CLICK CHECKOUT BUTTON
 
-		return driver.findElement(emptyMessage).getText();
-	}
+    public void clickCheckoutButton() {
+
+        WebElement btn =
+                wait.until(
+                        ExpectedConditions.elementToBeClickable(
+                                checkoutButton));
+
+        js.executeScript(
+                "arguments[0].scrollIntoView(true);",
+                btn);
+
+        js.executeScript(
+                "arguments[0].click();",
+                btn);
+
+        System.out.println(
+                "Checkout Button Clicked");
+    }
 }

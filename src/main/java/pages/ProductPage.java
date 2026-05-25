@@ -1,74 +1,141 @@
 package pages;
 
+import java.time.Duration;
+
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class ProductPage {
 
-	WebDriver driver;
+    WebDriver driver;
 
-	public ProductPage(WebDriver driver) {
+    WebDriverWait wait;
 
-		this.driver = driver;
-	}
+    public ProductPage(WebDriver driver) {
 
-	By searchBox = By.name("search");
+        this.driver = driver;
 
-	By searchButton = By.xpath("//button[@class='btn btn-default btn-lg']");
+        wait = new WebDriverWait(
+                driver,
+                Duration.ofSeconds(20));
+    }
 
-	By productLink = By.linkText("HP LP3065");
+    // LOCATORS
 
-	By productTitle = By.xpath("//div[@id='content']//h1");
+    By searchBox =
+            By.name("search");
 
-	By wishlistButton = By.xpath("//button[@data-original-title='Add to Wish List']");
+    By searchButton =
+            By.xpath("//button[@class='btn btn-default btn-lg']");
 
-	By successMessage = By.xpath("//div[contains(@class,'alert-success')]");
+    By productLink =
+            By.linkText("HP LP3065");
 
-	public void searchProduct(String product) {
+    By productTitle =
+            By.xpath("//div[@id='content']//h1");
 
-		driver.findElement(searchBox).clear();
+    By wishlistButton =
+            By.xpath("//button[@data-original-title='Add to Wish List']");
 
-		driver.findElement(searchBox).sendKeys(product);
-	}
+    By successMessage =
+            By.xpath("//div[contains(@class,'alert-success')]");
 
-	public void clickSearch() {
+    // NEW LOCATOR
 
-		driver.findElement(searchButton).click();
-	}
+    By addToCartButton =
+            By.id("button-cart");
 
-	public void openProduct() {
+    // SEARCH PRODUCT
 
-		driver.findElement(productLink).click();
-	}
+    public void searchProduct(String product) {
 
-	public boolean verifyProductTitle() {
+        driver.findElement(searchBox).clear();
 
-		return driver.findElement(productTitle).isDisplayed();
-	}
+        driver.findElement(searchBox).sendKeys(product);
+    }
 
-	public void clickWishlist() {
+    // CLICK SEARCH
 
-		driver.findElement(wishlistButton).click();
-	}
+    public void clickSearch() {
 
-	public boolean verifyWishlistMessage() {
+        driver.findElement(searchButton).click();
+    }
 
-		return driver.findElement(successMessage).isDisplayed();
-	}
-	public void enterProduct(String product) {
+    // OPEN PRODUCT
 
-		driver.findElement(searchBox).clear();
+    public void openProduct() {
 
-		driver.findElement(searchBox).sendKeys(product);
-	}
+        wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        productLink))
+                .click();
+    }
 
-	public boolean verifyNoProductMessage() {
+    // VERIFY PRODUCT TITLE
 
-		return driver.getPageSource().contains("There is no product");
-	}
+    public boolean verifyProductTitle() {
 
-	public boolean verifyEmptySearch() {
+        return driver.findElement(productTitle)
+                .isDisplayed();
+    }
 
-		return driver.getPageSource().contains("There is no product");
-	}
+    // WISHLIST
+
+    public void clickWishlist() {
+
+        driver.findElement(wishlistButton)
+                .click();
+    }
+
+    // VERIFY WISHLIST MESSAGE
+
+    public boolean verifyWishlistMessage() {
+
+        return driver.findElement(successMessage)
+                .isDisplayed();
+    }
+
+    // ENTER PRODUCT
+
+    public void enterProduct(String product) {
+
+        driver.findElement(searchBox).clear();
+
+        driver.findElement(searchBox).sendKeys(product);
+    }
+
+    // VERIFY NO PRODUCT
+
+    public boolean verifyNoProductMessage() {
+
+        return driver.getPageSource()
+                .contains("There is no product");
+    }
+
+    // VERIFY EMPTY SEARCH
+
+    public boolean verifyEmptySearch() {
+
+        return driver.getPageSource()
+                .contains("There is no product");
+    }
+
+    // NEW METHOD
+
+    public void addProductToCart() {
+
+        wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        addToCartButton))
+                .click();
+
+        wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        successMessage));
+
+        System.out.println(
+                "HP Product Added Successfully");
+    }
 }
