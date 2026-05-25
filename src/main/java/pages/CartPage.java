@@ -48,14 +48,11 @@ public class CartPage {
     By updateButton =
             By.xpath("//button[@data-original-title='Update']");
 
+    // UPDATED REMOVE BUTTON
     By removeButton =
-            By.xpath("//button[@data-original-title='Remove']");
-
+            By.xpath("(//button[@data-original-title='Remove'])[1]");
     By emptyMessage =
             By.xpath("//div[@id='content']//p[contains(text(),'Your shopping cart is empty')]");
-
-    By checkoutButton =
-            By.linkText("Checkout");
 
     // SEARCH PRODUCT
 
@@ -75,10 +72,12 @@ public class CartPage {
 
     public void clickSearch() {
 
-        wait.until(
-                ExpectedConditions.elementToBeClickable(
-                        searchButton))
-                .click();
+        WebElement searchBtn =
+                wait.until(
+                        ExpectedConditions.elementToBeClickable(
+                                searchButton));
+
+        searchBtn.click();
 
         System.out.println(
                 "Search Clicked");
@@ -88,23 +87,32 @@ public class CartPage {
 
     public void clickAddToCart() {
 
+        // OPEN PRODUCT
         wait.until(
                 ExpectedConditions.elementToBeClickable(
                         hpProduct))
                 .click();
 
+        // WAIT FOR ADD BUTTON
         WebElement addBtn =
                 wait.until(
-                        ExpectedConditions.elementToBeClickable(
+                        ExpectedConditions.visibilityOfElementLocated(
                                 addToCart));
 
+        // SCROLL
         js.executeScript(
                 "arguments[0].scrollIntoView(true);",
                 addBtn);
 
+        // CLICK USING JS
         js.executeScript(
                 "arguments[0].click();",
                 addBtn);
+
+        // WAIT FOR SUCCESS MESSAGE
+        wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        By.xpath("//div[contains(@class,'alert-success')]")));
 
         System.out.println(
                 "HP Product Added To Cart");
@@ -117,58 +125,35 @@ public class CartPage {
         driver.get(
                 "https://tutorialsninja.com/demo/index.php?route=checkout/cart");
 
+        wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        quantityBox));
+
         System.out.println(
                 "Cart Opened");
-    }
-
-    // REMOVE ALL PRODUCTS
-
-    public void removeAllProducts() {
-
-        openCart();
-
-        while (driver.findElements(removeButton)
-                .size() > 0) {
-
-            WebElement removeBtn =
-                    wait.until(
-                            ExpectedConditions.elementToBeClickable(
-                                    removeButton));
-
-            js.executeScript(
-                    "arguments[0].click();",
-                    removeBtn);
-
-            try {
-
-                Thread.sleep(2000);
-
-            } catch (Exception e) {
-
-            }
-        }
-
-        System.out.println(
-                "All Old Products Removed");
     }
 
     // UPDATE QUANTITY
 
     public void updateQuantity(String qty) {
 
-        WebElement qtyBox =
+        WebElement qtyField =
                 wait.until(
                         ExpectedConditions.visibilityOfElementLocated(
                                 quantityBox));
 
-        qtyBox.clear();
+        qtyField.clear();
 
-        qtyBox.sendKeys(qty);
+        qtyField.sendKeys(qty);
 
-        wait.until(
-                ExpectedConditions.elementToBeClickable(
-                        updateButton))
-                .click();
+        WebElement updateBtn =
+                wait.until(
+                        ExpectedConditions.elementToBeClickable(
+                                updateButton));
+
+        js.executeScript(
+                "arguments[0].click();",
+                updateBtn);
 
         System.out.println(
                 "Quantity Updated");
@@ -178,16 +163,31 @@ public class CartPage {
 
     public void removeProduct() {
 
-        wait.until(
-                ExpectedConditions.elementToBeClickable(
-                        removeButton))
-                .click();
+        WebElement removeBtn =
+                wait.until(
+                        ExpectedConditions.presenceOfElementLocated(
+                                removeButton));
+
+        js.executeScript(
+                "arguments[0].scrollIntoView(true);",
+                removeBtn);
+
+        try {
+
+            Thread.sleep(2000);
+
+        } catch (Exception e) {
+
+        }
+
+        js.executeScript(
+                "arguments[0].click();",
+                removeBtn);
 
         System.out.println(
                 "Product Removed");
     }
-
-    // EMPTY MESSAGE
+    // EMPTY CART MESSAGE
 
     public String getEmptyMessage() {
 
@@ -197,26 +197,5 @@ public class CartPage {
                                 emptyMessage));
 
         return msg.getText();
-    }
-
-    // CLICK CHECKOUT BUTTON
-
-    public void clickCheckoutButton() {
-
-        WebElement btn =
-                wait.until(
-                        ExpectedConditions.elementToBeClickable(
-                                checkoutButton));
-
-        js.executeScript(
-                "arguments[0].scrollIntoView(true);",
-                btn);
-
-        js.executeScript(
-                "arguments[0].click();",
-                btn);
-
-        System.out.println(
-                "Checkout Button Clicked");
     }
 }
